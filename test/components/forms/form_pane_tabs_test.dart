@@ -217,6 +217,42 @@ void main() {
 
     expect(saveButton(tester, locales.save).onPressed, isNotNull);
   });
+  testWidgets('a text shown later does not enable saving', (tester) async {
+    final error = ValueNotifier<String?>(null);
+    addTearDown(error.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: FormPane(
+            title: 'Livestream',
+            onSave: () {},
+            child: ValueListenableBuilder(
+              valueListenable: error,
+              builder: (context, value, _) => Column(
+                children: [
+                  const TextField(),
+                  if (value != null) SelectableText(value),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Livestream'));
+    await tester.pumpAndSettle();
+    error.value = 'Connection lost';
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Livestream'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Connection lost'), findsOneWidget);
+    expect(saveButton(tester, locales.save).onPressed, isNull);
+  });
   testWidgets('a form without required change saves at once, like the '
       'upload with its default groups', (tester) async {
     await tester.pumpWidget(
