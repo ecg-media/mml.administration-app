@@ -7,7 +7,7 @@ List<Object?> formValues(BuildContext? context) {
   var values = <Object?>[];
   void visit(Element element) {
     var widget = element.widget;
-    if (widget is ViewOnly) {
+    if (widget is ViewOnly || widget is SelectableText) {
       return;
     } else if (widget is SelectionChecklist) {
       values.add(SelectionChecklist.valueOf(element as StatefulElement));
