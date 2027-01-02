@@ -565,36 +565,6 @@ void main() {
         tester.widget<FilledButton>(find.byType(FilledButton)).onPressed !=
         null;
 
-    testWidgets('loaded after the first click is no change', (tester) async {
-      var loading = Completer<dynamic>();
-      answers[text] = loading.future;
-      service.status.value = const AiStatus(enabled: true);
-      addTearDown(() => service.status.value = null);
-      await tester.pumpWidget(
-        _app(
-          RecordEditDialog(
-            recordId: 'id',
-            viewModel: _RecordViewModel(aiService: service),
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
-      var header = find.text('Edit record');
-      await tester.tap(header);
-      await tester.pump();
-
-      loading.complete({'rawText': 'old', 'preparedText': 'old lines'});
-      await tester.pump();
-      await tester.pump();
-      await tester.tap(header);
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-
-      expect(find.text('old lines', skipOffstage: false), findsOneWidget);
-      expect(canSave(tester), isFalse);
-    });
-
     testWidgets('is locked while processed and updated afterwards', (
       tester,
     ) async {

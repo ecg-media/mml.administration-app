@@ -157,7 +157,6 @@ class TranscriptViewModel extends ChangeNotifier {
     try {
       _show(await _service.transcript(recordId));
       loaded = true;
-      onReloaded?.call();
       return true;
     } catch (_) {
       // Errors are shown by the api service.
